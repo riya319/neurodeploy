@@ -737,9 +737,15 @@ a {
 }
 
 .section-heading {
-  max-width: 750px;
-  margin: 0 auto 60px;
+   width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  gap: 12px;
 }
 
 .section-label {
@@ -748,7 +754,7 @@ a {
   font-size: 10px;
   letter-spacing: 2px;
   font-weight: 700;
-  margin-bottom: 20px;
+  margin-bottom: 0px;
 }
 
 .section-heading h2,
@@ -764,7 +770,8 @@ a {
   color: #9992ac;
   font-size: 14px;
   line-height: 1.8;
-  margin-top: 20px;
+  margin-top: 0px;
+  max-width: 600px;
 }
 
 /* =========================
@@ -773,6 +780,7 @@ a {
 
 .features-section {
   background: #11101c;
+  padding: 60px 20px 80px;
 }
 
 .features-grid {
@@ -859,6 +867,7 @@ a {
 
 .architecture-section {
   background: #0d0b17;
+   padding: 60px 20px 80px;
 }
 
 .architecture-card {
@@ -988,6 +997,7 @@ a {
 
 .technology-section {
   background: #11101c;
+   padding: 60px 20px 80px;
 }
 
 .technology-grid {

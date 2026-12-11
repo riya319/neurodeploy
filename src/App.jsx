@@ -1,6 +1,9 @@
 import "./App.css";
-
+import Studio from "./Studio";
 function App() {
+  if (window.location.pathname === "/studio") {
+  return <Studio />;
+}
   const features = [
     {
       icon: "⌘",
@@ -73,7 +76,7 @@ function App() {
           <a href="#technology">Technology</a>
         </div>
 
-        <a href="#studio" className="nav-button">
+        <a href="/studio" className="nav-button">
           <span>Launch Studio</span>
           <span className="nav-arrow">↗</span>
         </a>
