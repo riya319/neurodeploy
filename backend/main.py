@@ -40,13 +40,37 @@ MAX_MANIFEST_BYTES = 2 * 1024 * 1024  # 2 MB cap per manifest file
 def _validate_github_repo_url(repo_url):
     """Validate that repo_url is an HTTP(S) GitHub owner/repo URL."""
     parsed_url = urlparse(repo_url)
-    path_parts = [part for part in parsed_url.path.split("/") if part]
+    try:
+        port = parsed_url.port
+    except ValueError:
+        raise HTTPException(
+            status_code=400, detail="Please provide a valid GitHub repository URL."
+        )
+
+    raw_path = parsed_url.path.strip("/")
+    path_parts = raw_path.split("/") if raw_path else []
     if (
         parsed_url.scheme not in ("http", "https")
         or (parsed_url.hostname or "").lower() != "github.com"
         or parsed_url.username
         or parsed_url.password
-        or len(path_parts) < 2
+        or port is not None
+        or parsed_url.params
+        or parsed_url.query
+        or parsed_url.fragment
+        or len(path_parts) != 2
+    ):
+        raise HTTPException(
+            status_code=400, detail="Please provide a valid GitHub repository URL."
+        )
+
+    owner, repo = path_parts
+    repo_name = repo.removesuffix(".git")
+    if (
+        not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?", owner)
+        or not repo_name
+        or repo_name in (".", "..")
+        or not re.fullmatch(r"[A-Za-z0-9._-]+", repo_name)
     ):
         raise HTTPException(
             status_code=400, detail="Please provide a valid GitHub repository URL."
@@ -408,7 +432,7 @@ def extract_repository_dependencies(repo_path, files):
                 else:
                     for element in root.iter():
                         tag = element.tag.split("}")[-1]
-                        if tag in ("PackageReference", "package"):
+                        if tag in ("PackageReference", "PackageVersion", "package"):
                             attrs = element.attrib
                             dep_name = (
                                 attrs.get("Include")
@@ -1085,10 +1109,6 @@ def analyze_repository(data: RepositoryRequest):
                 "wsgi.py",
                 "server.js",
                 "server.ts",
-                "index.js",
-                "index.ts",
-                "app.js",
-                "app.ts",
                 "program.cs",
             }
             for path in product_paths
