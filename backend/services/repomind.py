@@ -35,9 +35,14 @@ def initialize_services():
         groq_client = Groq(api_key=api_key)
 
 
+def normalize_repo_url(repo_url):
+    """Normalize a repository URL for consistent IDs and comparisons."""
+    return repo_url.strip().rstrip("/").removesuffix(".git").rstrip("/").lower()
+
+
 def create_repo_id(repo_url):
     """Create a unique ID for each repository."""
-    return hashlib.sha256(repo_url.strip().rstrip("/").lower().encode()).hexdigest()
+    return hashlib.sha256(normalize_repo_url(repo_url).encode()).hexdigest()
 
 
 def index_repository(repo_path, repo_url):
@@ -68,7 +73,7 @@ def index_repository(repo_path, repo_url):
     }
 
 
-def ask_repository(repo_url, question):
+def ask_repository(repo_url, question, chat_history=None):
     """Retrieve relevant code and generate an AI answer."""
 
     initialize_services()
@@ -117,12 +122,22 @@ User question:
 {question}
 """
 
+    messages = [
+        {"role": "system", "content": "You are a helpful code analysis assistant."}
+    ]
+
+    if chat_history:
+        for entry in chat_history[-10:]:
+            role = entry.get("role")
+            content = str(entry.get("content", "")).strip()
+            if role in ("user", "assistant") and content:
+                messages.append({"role": role, "content": content})
+
+    messages.append({"role": "user", "content": prompt})
+
     response = groq_client.chat.completions.create(
         model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
-        messages=[
-            {"role": "system", "content": "You are a helpful code analysis assistant."},
-            {"role": "user", "content": prompt},
-        ],
+        messages=messages,
         temperature=0.2,
     )
 

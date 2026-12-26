@@ -2,3 +2,8 @@
 __pycache__/
 *.pyc
 chroma_db/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
